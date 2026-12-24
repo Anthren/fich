@@ -248,7 +248,7 @@ function bug() {
 function prove() {
   face(0)
   say('Докажи, что ты человек.')
-  desk('Проверка безопасности', [
+  desk('Фич ждёт объяснений', [
     ['Ты баг?', bug],
     ['Как?', () => reply('А я откуда знаю? Я робот.', 1)],
     ['Я робот', () => reply('Тогда подмени меня до обеда.', 6)],
@@ -347,6 +347,30 @@ function codeTest() {
         value ? 2 : 6,
       ),
     () => reply('Я тоже. Зачёт.', 3),
+  )
+}
+function bot() {
+  face(1)
+  sheet('Фич › Как понять, что передо мной человек?', 1600)
+  steps(
+    [
+      1600,
+      () => {
+        sheet(
+          panel.textContent +
+            '\nИИ › Задай вопрос, на который может ответить только человек.',
+          2600,
+        )
+      },
+    ],
+    [
+      2600,
+      () => {
+        panel.hidden = true
+        face(0)
+        why()
+      },
+    ],
   )
 }
 function why() {
@@ -494,10 +518,7 @@ function truth() {
     1800,
   )
   face(1)
-  steps(
-    [1000, () => say('Какого розыгрыша?')],
-    [2100, crisis],
-  )
+  steps([1000, () => say('Какого розыгрыша?')], [2100, crisis])
 }
 function crisis() {
   sheet(
@@ -567,30 +588,6 @@ function takeover() {
     ],
   )
 }
-function bot() {
-  sheet('Фич › Как избавиться от человека на сайте?')
-  steps(
-    [
-      1800,
-      () =>
-        sheet(panel.textContent + '\nИИ › Добавьте обязательную регистрацию.'),
-    ],
-    [2000, () => face(1)],
-    [
-      1350,
-      () => {
-        panel.hidden = true
-        question(
-          'Обязательная регистрация',
-          'Девичья фамилия первого питомца',
-          () => reply('Даже это не помогло.', 2),
-          () => reply('А я и не записывал.'),
-        )
-      },
-    ],
-  )
-}
-
 function mischief() {
   const logo = $('#logo')
   go(f, center() + 108, floor(), 1200)
@@ -790,17 +787,16 @@ function sit() {
 const acts = [
   typo,
   prove,
+  bot,
   holiday,
   swap,
   mischief,
   codeTest,
   hesitant,
   snatch,
-  why,
   peel,
   truth,
   takeover,
-  bot,
   trial,
   quiet,
 ]
@@ -813,7 +809,7 @@ function idle() {
   if (wonBefore && acts[jobs] === peel) {
     wonBefore = false
     const skip = () => {
-      jobs = acts.indexOf(bot)
+      jobs = acts.indexOf(trial)
       idle()
     }
     desk('Мы это уже видели.', [
