@@ -1,4 +1,5 @@
 function typo() {
+  pet.classList.add('sneak')
   label.textContent = 'Я　　робот'
   const r = label.getBoundingClientRect()
   at(word, r.left + 24, innerHeight / 2)
@@ -6,18 +7,19 @@ function typo() {
 
   steps(
     [
-      850,
+      2100,
       () => {
-        face(1)
-        go(f, center() + 110, floor(), 1350)
-        go(word, center() + 139, floor() + 12, 1350)
+        face(0)
+        go(f, center() + 110, floor(), 3200)
+        go(word, center() + 139, floor() + 12, 3200)
       },
     ],
     [
-      1600,
+      4200,
       () => {
         hide(word)
-        face(5)
+        pet.classList.remove('sneak')
+        face(3)
         label.textContent = 'Я не работаю'
       },
     ],
@@ -74,6 +76,7 @@ function resetStage() {
   $('#desk').hidden = true
   $('#desk').replaceChildren()
   $('#bait').hidden = true
+  if (!ending) $('#chairs').hidden = true
   $('#box').classList.remove('human')
   $('#card').classList.remove('peel', 'shake')
   pet.classList.remove('block', 'fluffy', 'hiding', 'seated')
@@ -159,6 +162,7 @@ function disturbSleep() {
 function sheet(text) {
   panel.hidden = false
   panel.textContent = text
+  readUntil = Math.max(readUntil, performance.now() + readingTime(text))
 }
 function desk(title, options = [], className = '') {
   const el = $('#desk')
@@ -197,6 +201,13 @@ function credits() {
   resume(6200)
 }
 
+function skipCheck() {
+  const skip = document.createElement('button')
+  skip.textContent = 'Пропустить'
+  skip.className = 'skip'
+  skip.onclick = () => reply('Ладно. Сделаем вид, что я проверил.')
+  $('#desk').append(skip)
+}
 function prove() {
   face(0)
   say('Докажи, что ты человек.')
@@ -204,7 +215,7 @@ function prove() {
     ['Как?', () => reply('А я откуда знаю? Я робот.', 1)],
     ['Я робот', () => reply('Тогда подмени меня до обеда.', 6)],
   ])
-  resume(4500)
+  skipCheck()
 }
 function holiday() {
   let count = 0
@@ -220,12 +231,16 @@ function holiday() {
         count += selected ? 1 : -1
         say(count === 5 ? 'Возьми меня с собой.' : 'А мне тут до шести.')
         face(count === 5 ? 7 : 1)
-        resume(3500)
       },
     ]),
     'pictures',
   )
-  after(5400, () => reply('Я выбрал кровать. За двоих.', 4))
+  const send = document.createElement('button')
+  send.textContent = 'Подтвердить'
+  send.onclick = () =>
+    reply(count ? 'Я выбрал кровать. За двоих.' : 'Вообще никуда? Понимаю.', 4)
+  $('#desk').append(send)
+  skipCheck()
 }
 function question(title, placeholder, respond, skip) {
   const el = desk(title, [
@@ -240,9 +255,9 @@ function question(title, placeholder, respond, skip) {
   input.onkeydown = (e) => {
     if (e.key === 'Enter') respond(input.value.trim())
   }
-  input.oninput = () => resume(14000)
+
   el.insertBefore(input, el.lastChild)
-  resume(6200)
+  skipCheck()
 }
 function codeTest() {
   question(
@@ -269,11 +284,11 @@ function hesitant() {
   const el = desk('Нажми, когда будешь готов.', [
     ['Готов', () => reply('Поздно. Теперь я не готов.', 4), 'yes'],
   ])
+  skipCheck()
   const button = el.querySelector('button')
   steps(
-    [1000, () => (button.textContent = 'Ты точно?')],
-    [1300, () => (button.textContent = 'А если подумать?')],
-    [1800, () => reply('Ладно. Сам нажму.', 1)],
+    [3200, () => (button.textContent = 'Ты точно?')],
+    [4000, () => (button.textContent = 'А если подумать?')],
   )
 }
 function swap() {
@@ -306,7 +321,7 @@ function swap() {
   }
   desk('Стажировка', [['Поменяться местами ⇄', doSwap, 'yes']])
   say('Дай я сам.')
-  after(2800, doSwap)
+  skipCheck()
 }
 
 function snatch() {
@@ -391,7 +406,7 @@ function peel() {
     )
   }
   desk('Под обоями что-то есть', [['Потянуть ◢', open]])
-  after(2600, open)
+  skipCheck()
 }
 function truth() {
   sheet(
@@ -422,7 +437,7 @@ function truth() {
           ['Выдать мне приз', () => reply('Ты тут при чём? МНЕ.', 9), 'yes'],
           ['Нет', () => reply('Самокритично. Годишься.', 0)],
         ])
-        resume(4300)
+        skipCheck()
       },
     ],
   )
@@ -550,7 +565,7 @@ function trial() {
   bait.hidden = false
   bait.onclick = () => failTrial()
   label.textContent = 'Ничего не делай • 10'
-  say('Десять секунд. Без рук.')
+  say('Проверим выдержку. Десять секунд без кликов.')
   const lines = [
     'Забрать приз',
     'Секретная концовка',
@@ -593,19 +608,21 @@ function failTrial() {
 function quiet() {
   mode = 'quiet'
   $('#crown').hidden = true
-  finish.hidden = false
   face(7)
-  say(
-    interrupted
-      ? 'Давай ещё раз. Просто посидим.'
-      : 'Слушай… Когда закончишь, не закрывай меня сразу.',
-    3600,
-  )
-  steps([3900, () => say('Я тут один вообще-то.')], [6100, () => end(true)])
+  label.textContent = 'Выдержка проверена'
+  say('Всё, можешь идти. Только… я тут до утра один.')
+  desk('Фич подвинул тебе второй стул.', [
+    ['Посижу с тобой', () => end(true), 'yes'],
+    ['Завершить проверку', () => end(false)],
+  ])
+  $('#chairs').hidden = false
+  pet.classList.add('seated')
+  at(f, center() - 49, floor())
 }
 function end(secret) {
   if (drag) return
   begin('done')
+  $('#chairs').hidden = true
   ending = secret ? 'flower' : 'normal'
   try {
     localStorage.fichWon = 'yes'
@@ -616,10 +633,14 @@ function end(secret) {
   at(tick, boxX(), innerHeight / 2)
   perch()
   face(secret ? 3 : 0)
-  label.textContent = secret ? 'Человечность подтверждена' : 'Вы человек'
+  label.textContent = secret
+    ? 'Человечность подтверждена'
+    : 'Выдержка проверена'
   if (!secret) {
-    say('Мои соболезнования.', 4000)
-    desk('Смена окончена', [['Остаться с ним', sit, 'yes']])
+    say('Десять секунд без кнопок. Железные нервы.')
+    desk('Проверка окончена. Фич всё ещё на смене.', [
+      ['Всё-таки посижу с тобой', () => end(true), 'yes'],
+    ])
     return
   }
   steps(
@@ -627,7 +648,7 @@ function end(secret) {
       600,
       () => {
         scatter(true)
-        say('Одну секунду…')
+        say('Проверка уже закончилась, а ты всё ещё здесь. Со мной.')
       },
     ],
     [
@@ -636,7 +657,6 @@ function end(secret) {
         face(11)
         say('На. Из тапочка сделал.\nТолько никому.', 5000)
         desk('Фич протягивает цветок', [['Взять', acceptFlower]])
-        after(6500, acceptFlower)
       },
     ],
   )
@@ -653,7 +673,7 @@ function sit() {
   $('#chairs').hidden = false
   $('#fly').hidden = false
   label.textContent =
-    ending === 'flower' ? 'Человечность подтверждена' : 'Вы человек'
+    ending === 'flower' ? 'Человечность подтверждена' : 'Выдержка проверена'
   face(3)
   perch(center() - 49)
   document.body.classList.add('dusk')
@@ -695,6 +715,7 @@ const acts = [
   quiet,
 ]
 function idle() {
+  if (ending === 'normal') return end(false)
   if (ending) return sit()
   begin('idle')
   face(0)
@@ -710,11 +731,11 @@ function idle() {
       ['Перемотать', skip, 'yes'],
     ])
     say('Я уже в курсе, что меня не существует.')
-    after(4000, skip)
+
     return
   }
   const act = acts[Math.min(jobs++, acts.length - 1)]
-  after(500, act)
+  after(950, act)
 }
 
 document.addEventListener('selectionchange', () => {

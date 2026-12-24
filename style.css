@@ -547,3 +547,39 @@ body.dusk::before {
     bottom: 1%;
   }
 }
+#desk .skip {
+  background: none;
+  color: #535d68;
+  border: 0;
+  text-decoration: underline;
+}
+#desk > button {
+  margin-top: 8px;
+}
+#pet.sneak #skin::after {
+  content: '';
+  position: absolute;
+  left: 45px;
+  top: 49px;
+  width: 7px;
+  height: 4px;
+  background: white;
+  box-shadow:
+    20px 0 white,
+    4px 0 white,
+    24px 0 white;
+}
+#pet.sneak[data-face='0']:not(.bare) #skin::before {
+  content: '';
+  position: absolute;
+  inset: auto;
+  left: 53px;
+  top: 49px;
+  width: 4px;
+  height: 5px;
+  background: #111;
+  box-shadow: 20px 0 #111;
+  clip-path: none;
+  transform: none;
+  z-index: 2;
+}

@@ -21,7 +21,9 @@ let mode = 'sleep',
   silence,
   drag,
   last = performance.now()
-let interrupted = 0
+let readUntil = 0,
+  carrying = false,
+  misplaced = false
 let jobs = 0,
   checks = 0,
   pokes = 0,
@@ -50,7 +52,12 @@ function face(n) {
     ((n % 4) * 100) / 3 + '% ' + Math.floor(n / 4) * 50 + '%'
   pet.classList.toggle('snore', n === 4)
 }
-function say(text, ms = 2300) {
+function readingTime(text) {
+  return Math.max(3600, 1700 + 85 * text.length)
+}
+function say(text, ms = 0) {
+  ms = Math.max(ms, readingTime(text))
+  readUntil = text ? performance.now() + ms : 0
   clearTimeout(silence)
   talk.hidden = !text
   talk.textContent = text
@@ -61,6 +68,10 @@ function frame(now) {
   last = now
   for (const o of objects) {
     if (o.el.hidden) continue
+    if (o === tick && carrying) {
+      o.x = f.x + 32
+      o.y = f.y + 12
+    }
     let rot = 0
     const m = o.motion
     if (m) {
@@ -111,12 +122,13 @@ function after(ms, fn) {
   timer = setTimeout(fn, ms)
 }
 function begin(name) {
+  carrying = false
+  pet.classList.remove('sneak')
   if (mode === 'aim') {
     shoe.el.classList.remove('held')
     if (pose === 8) face(0)
   }
   if (mode === 'quiet' && name !== 'done') {
-    interrupted++
     finish.hidden = true
     jobs = acts.indexOf(quiet)
   }
@@ -128,13 +140,17 @@ function begin(name) {
   say('')
   panel.hidden = true
   hide(arrow)
-  label.textContent = ending ? 'Проверено' : 'Я не робот'
+  label.textContent = ending
+    ? ending === 'flower'
+      ? 'Человечность подтверждена'
+      : 'Выдержка проверена'
+    : 'Я не робот'
 }
 function steps(...list) {
   const next = () => {
     if (!list.length) return
     const [delay, fn] = list.shift()
-    after(delay, () => {
+    after(Math.max(delay, readUntil - performance.now()), () => {
       fn()
       next()
     })
@@ -145,9 +161,10 @@ function perch(x = center()) {
   go(f, x, floor(), 480, Math.min(60, Math.max(0, f.y - 60)))
 }
 function resume(ms = 2400) {
-  after(ms, () => {
+  after(Math.max(ms, readUntil - performance.now()), () => {
     if (!shoe.el.hidden) return chase(shoe)
     if (!cookie.el.hidden) return chase(cookie)
+    if (misplaced) return fetchTick()
     if (!tick.el.hidden && !ending) return steal()
     idle()
   })
@@ -164,21 +181,52 @@ function wake(clicked) {
     [2100, () => resume(50)],
   )
 }
+// Keep the mark where it was dropped until the employee reaches it.
+function fetchTick() {
+  begin('fetch')
+  face(0)
+  say('А ноги у галочки, видимо, мои.')
+  after(1200, () => {
+    const distance = Math.hypot(f.x - tick.x, f.y - tick.y)
+    const duration = limit(distance * 5, 850, 4600)
+    go(f, tick.x - 32, tick.y - 12, duration)
+    after(duration + 100, () => {
+      if (Math.hypot(f.x - tick.x, f.y - tick.y) > 84) return fetchTick()
+      carrying = true
+      face(0)
+      const homeX = boxX() - 32,
+        homeY = innerHeight / 2 - 12
+      go(f, homeX, homeY, duration)
+      after(duration + 100, () => {
+        carrying = false
+        if (Math.hypot(f.x - boxX(), f.y - innerHeight / 2) > 85)
+          return fetchTick()
+        go(tick, boxX(), innerHeight / 2, 360, 10)
+        after(420, () => {
+          misplaced = false
+          perch()
+          say('Лежать. Это я галочке.')
+          resume(5200)
+        })
+      })
+    })
+  })
+}
 function steal() {
   begin('steal')
-  face(1)
-  go(f, tick.x + 32, tick.y - 22, 650, 55)
+  face(0)
+  go(f, tick.x + 32, tick.y - 22, 1450, 55)
   steps(
     [
-      720,
+      2250,
       () => {
         face(9)
-        go(tick, center() + 100, floor(), 530, 65, 360)
-        go(f, center() + 50, floor(), 530, 60)
+        go(tick, center() + 100, floor(), 1050, 65, 360)
+        go(f, center() + 50, floor(), 1050, 60)
       },
     ],
     [
-      620,
+      1800,
       () => {
         hide(tick)
         face(0)
@@ -198,6 +246,7 @@ function steal() {
 function check() {
   if (drag) return
   if (!active) return wake(true)
+  if (misplaced) return say('Я за второй не пойду.')
   if (ending) return say('Всё. Печать стоит.')
   begin('check')
   at(tick, boxX(), innerHeight / 2)
@@ -215,7 +264,7 @@ function launch() {
   at(shoe, f.x + 38, f.y - 23)
   face(8)
   say('Замри.', 750)
-  after(830, () => {
+  after(1850, () => {
     shoe.el.classList.remove('held')
     face(9)
     const target = { ...pointer }
@@ -273,7 +322,7 @@ function feed() {
   at(cookie, center() + 100, innerHeight / 2 + 74)
   face(1)
   say('Это мне?')
-  after(1600, () => chase(cookie))
+  after(4600, () => chase(cookie))
 }
 function poke() {
   if (ending === 'flower' && !giftTaken) return acceptFlower()
@@ -326,13 +375,9 @@ function release(o, moved) {
   } else if (o === word) {
     hide(word)
     const mine = Math.hypot(f.x - o.x, f.y - o.y) < 65
-    face(mine ? 6 : 9)
+    face(mine ? 6 : 3)
     label.textContent = mine ? 'Я робот' : 'Я не робот'
-    say(
-      mine
-        ? 'Спасибо. Мне как раз нечем было отказывать.'
-        : 'Верни «не»! Я теперь на всё согласен!',
-    )
+    say(mine ? 'Тс-с. Никому ни слова.' : 'Я его просто… подержать взял.')
     resume(3000)
   } else if (o === arrow) {
     hide(arrow)
@@ -340,16 +385,11 @@ function release(o, moved) {
     say('Это мой курсор. У тебя свой есть.')
     resume()
   } else if (o === tick) {
-    if (ending) {
-      at(tick, boxX(), innerHeight / 2)
-      return resume()
-    }
-    if (Math.hypot(f.x - o.x, f.y - o.y) < 65) {
-      hide(tick)
-      face(3)
-      say('Теперь я сертифицированный Фич.')
-      resume()
-    } else steal()
+    if (moved || misplaced) {
+      misplaced = true
+      fetchTick()
+    } else if (ending) resume()
+    else steal()
   } else if (Math.hypot(f.x - o.x, f.y - o.y) < 78) chase(o)
   else {
     face(7)
@@ -426,14 +466,6 @@ $('#label').onclick = $('#box').onclick = check
 $('#legal').onclick = feed
 $('#logo').onclick = credits
 finish.onclick = () => (ending ? location.reload() : end(false))
-document.addEventListener('pointerdown', (e) => {
-  if (mode === 'quiet' && !e.target.closest('#finish,#pet,#bait')) {
-    begin('noise')
-    face(0)
-    say('Я слышал этот клик.')
-    resume(1300)
-  }
-})
 document.oncontextmenu = (e) => {
   if (active) {
     e.preventDefault()
@@ -443,18 +475,12 @@ document.oncontextmenu = (e) => {
 document.onvisibilitychange = () => {
   if (!document.hidden && active) say('Ну и где мы были?')
 }
-document.addEventListener('keydown', (e) => {
-  if (mode === 'quiet' && e.key !== 'Tab' && e.target !== finish) {
-    begin('noise')
-    say('Я и клавиатуру слышу.')
-    resume(1400)
-  }
-})
 window.onresize = () => {
   if (innerWidth < previousWidth - 15 && active) say('А ПОПРОСТОРНЕЕ МОЖНО?')
   previousWidth = innerWidth
   if (!active || mode === 'nap') at(f, boxX(), innerHeight / 2)
   else if (!drag) {
+    if (misplaced) return fetchTick()
     if (ending) at(tick, boxX(), innerHeight / 2)
     perch()
   }
