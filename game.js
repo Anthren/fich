@@ -89,7 +89,11 @@ function frame(now) {
       pet.classList.toggle('walk', !!m && !m.jump && mode !== 'fall')
       if (mode === 'sleep' || mode === 'nap') rot = -6
       if (mode === 'sit' && pose === 7) rot = 2 * Math.sin(now / 480)
-      if (drag?.o === f) rot = Math.sin(now / 110) * 14
+      if (drag?.o === f) {
+        const elapsed = now - downTime
+        if (elapsed >= 500 && pose === 2) face(9)
+        rot = Math.sin(Math.max(0, elapsed - 500) / 110) * 14
+      }
     }
     const scale = o === f && ['sleep', 'nap'].includes(mode) ? 0.36 : 1
     const pad = o === f ? 45 * scale : 20
@@ -444,7 +448,7 @@ for (const o of objects) {
       say('')
     } else begin('held')
     o.motion = null
-    face(o === f ? 0 : 1)
+    face(o === f ? 2 : 1)
   }
   o.el.onlostpointercapture = (e) => {
     if (!drag || drag.id !== e.pointerId) return
