@@ -25,10 +25,16 @@ svg{display:block;margin:auto auto 4px}
 #talk.below:after{top:-7px;transform:rotate(225deg)}
 #tick{color:#149463;font:bold 47px/1 Arial;z-index:4}
 #shoe,#snack,#mouse{z-index:5;width:44px;height:44px}
-#shoe:before{content:'';display:block;background:#ff746f;width:31px;height:12px;box-shadow:6px -6px #ff746f;margin:auto;rotate:-15deg}
 #snack:before{content:'';display:block;margin:auto;width:28px;height:28px;background:radial-gradient(circle at 30% 37%,#563323 2px,transparent 3px),radial-gradient(circle at 73% 48%,#563323 2px,transparent 3px),radial-gradient(circle at 46% 80%,#563323 2px,transparent 3px),#edaf54;border:3px solid #623a24;border-radius:50%}
 #mouse{font:bold 44px/1 Arial;color:white;-webkit-text-stroke:2px black}
 aside{position:fixed;top:calc(50% + 94px);left:50%;translate:-50%;width:min(320px,92vw);padding:14px;background:#22212b;color:#b9ffcf;font:14px/1.5 monospace;white-space:pre-line;box-shadow:4px 4px #0002}
 #finish{position:fixed;bottom:6%;left:50%;translate:-50%;font:15px monospace;border-bottom:1px dashed;padding:8px;white-space:nowrap}
 @media(max-height:500px){aside{top:auto;bottom:4px;font-size:12px;padding:5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#shoe{background:url(slipper.svg) center/100% auto no-repeat;image-rendering:pixelated}
+#shoe.held{background-size:61%}
+/* Keep the bare foot attached to the same animation as its leg. */
+.bare #skin::after{content:"";position:absolute;inset:0;background:inherit;clip-path:inset(77% 0 0 51%);filter:grayscale(1) brightness(.66) contrast(7)}
+.bare #skin{position:relative}
+.bare[data-face="2"] #skin::after{clip-path:inset(70% 0 0 56%)}
+[data-face="8"] #skin{clip-path:polygon(0 0,78% 0,78% 34%,100% 34%,100% 100%,0 100%)}

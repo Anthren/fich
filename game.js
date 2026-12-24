@@ -24,6 +24,8 @@ function go(o,x,y,duration,jump=0,spin=0){
  o.motion={x,y,duration,jump,spin,t:0,fromX:o.x,fromY:o.y}
 }
 function face(n){
+ if(!shoe.el.hidden && n!==8 && ![0,1,2,9].includes(n))n=0
+ pet.dataset.face=n
  pose=n
  skin.style.backgroundPosition=(n%4*100/3)+'% '+Math.floor(n/4)*50+'%'
  pet.classList.toggle('snore',n===4)
@@ -77,6 +79,10 @@ function after(ms,fn){
  timer=setTimeout(fn,ms)
 }
 function begin(name){
+ if(mode==='aim'){
+  shoe.el.classList.remove('held')
+  if(pose===8)face(0)
+ }
  if(mode==='quiet'&&name!=='done'){
   interrupted++
   ready=false
@@ -124,7 +130,7 @@ function steal(){
  face(1)
  go(f,tick.x+32,tick.y-22,650,55)
  steps([720,()=>{
-  face(8)
+  face(9)
   go(tick,center()+100,floor(),530,65,360)
   go(f,center()+50,floor(),530,60)
  }],[620,()=>{
@@ -145,14 +151,23 @@ function check(){
  steal()
 }
 function launch(){
+ if(!shoe.el.hidden)return chase(shoe)
  begin('aim')
+ pet.classList.add('bare')
+ shoe.el.classList.add('held')
+ at(shoe,f.x+38,f.y-23)
  face(8)
  say('Замри.',750)
  after(830,()=>{
+  shoe.el.classList.remove('held')
   face(9)
-  at(shoe,f.x+38,f.y-18)
-  go(shoe,pointer.x,pointer.y,510,65,720)
-  steps([550,()=>{face(5);say('…') }],[1300,()=>{say('А теперь верни.');resume(1600)}])
+  const target={...pointer}
+  go(shoe,target.x,target.y,590,76,360)
+  steps([610,()=>{
+   face(0)
+   say('…')
+   go(shoe,target.x+(target.x>center()?-45:45),Math.max(target.y,innerHeight-30),600,48,360)
+  }],[1300,()=>{say('А теперь верни.');resume(1600)}])
  })
 }
 function chase(o){
@@ -162,6 +177,7 @@ function chase(o){
  go(f,o.x+(o.x>center()?-45:45),o.y-14,760,40)
  after(820,()=>{
   hide(o)
+  if(!hungry)pet.classList.remove('bare')
   face(hungry?3:0)
   say(hungry?'М-м. Согласие на обработку крошек.':'Всё. Мы больше не дружим.')
   perch()
@@ -207,7 +223,7 @@ function idle(){
   panel.hidden=false
   panel.textContent='// Баг. Пока не трогать.\n// Без него ничего не работает.\nconst isAlive = false'
   steps([1400,()=>{face(2);say('В смысле false?')}],
-   [2000,()=>{face(8);panel.textContent='// ФИЧ.\n// Без меня ничего не работает.\nconst isAlive = true'}],
+   [2000,()=>{face(9);panel.textContent='// ФИЧ.\n// Без меня ничего не работает.\nconst isAlive = true'}],
    [1500,()=>{document.title='МОЯ ИГРА';face(6);resume()}])
  }else if(task===3){
   panel.hidden=false
@@ -229,6 +245,7 @@ function idle(){
 }
 function end(secret){
  if(drag)return
+ pet.classList.remove('bare')
  hide(shoe)
  hide(cookie)
  begin('done')
