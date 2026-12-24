@@ -647,7 +647,7 @@ function trial() {
   bait.hidden = false
   bait.onclick = () => failTrial()
   label.textContent = 'Ничего не делай • 10'
-  say('Проверим выдержку. Десять секунд без кликов.')
+  say('Ладно. Давай проверим выдержку. Десять секунд без кликов.')
   const lines = [
     'Забрать приз',
     'Секретная концовка',
