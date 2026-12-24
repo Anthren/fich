@@ -66,8 +66,8 @@ try {
 } catch {}
 
 function greeting(clicked) {
-  if (overnight) return 'Я тут немного пожил без тебя.'
   if (satTogetherLastTime) return 'А, это ты. Я твой стул не убирал.'
+  if (overnight) return 'Я тут немного пожил без тебя.'
   if (visits) return 'Ты думаешь, я не помню?'
   if (matchMedia('(pointer:coarse)').matches)
     return 'О, пальцы. Только не в лицо.'
@@ -707,6 +707,7 @@ function end(secret) {
   $('#chairs').hidden = true
   ending = secret ? 'flower' : 'normal'
   try {
+    if (secret) localStorage.fichSatTogether = 'yes'
     localStorage.fichWon = 'yes'
   } catch {}
   $('#crown').hidden = true
@@ -752,11 +753,6 @@ function acceptFlower() {
 }
 function sit() {
   begin('sit')
-  try {
-    localStorage.fichSatTogether = 'yes'
-  } catch {
-    // The scene also works without persistent browser storage.
-  }
   $('#chairs').hidden = false
   $('#fly').hidden = false
   label.textContent =
