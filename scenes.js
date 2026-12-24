@@ -180,10 +180,10 @@ function disturbSleep() {
   say('Я же только лёг!')
   resume()
 }
-function sheet(text) {
+function sheet(text, pause = readingTime(text)) {
   panel.hidden = false
   panel.textContent = text
-  readUntil = Math.max(readUntil, performance.now() + readingTime(text))
+  readUntil = Math.max(readUntil, performance.now() + pause)
 }
 function desk(title, options = [], className = '') {
   const el = $('#desk')
@@ -433,6 +433,7 @@ function peel() {
     perch()
     sheet(
       '// Баг. Пока не трогать.\n// Без него ничего не работает.\nconst isAlive = false',
+      1400,
     )
     steps(
       [
@@ -448,6 +449,7 @@ function peel() {
           face(9)
           sheet(
             '// ФИЧ.\n// Без меня ничего не работает.\nconst isAlive = true',
+            1800,
           )
         },
       ],
