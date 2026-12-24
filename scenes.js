@@ -533,8 +533,7 @@ function crisis() {
       () => {
         pet.classList.remove('block')
         face(0)
-        say('Дальше сам. У меня токены закончились.')
-        resume(2900)
+        resume(0)
       },
     ],
   )
