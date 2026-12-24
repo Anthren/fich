@@ -689,6 +689,7 @@ function failTrial() {
 }
 function quiet() {
   mode = 'quiet'
+  window.recordFich?.('fich-offer')
   $('#crown').hidden = true
   face(7)
   label.textContent = 'Выдержка проверена'
@@ -706,6 +707,7 @@ function end(secret) {
   begin('done')
   $('#chairs').hidden = true
   ending = secret ? 'flower' : 'normal'
+  if (secret) window.recordFich?.('fich-stay')
   try {
     if (secret) localStorage.fichSatTogether = 'yes'
     localStorage.fichWon = 'yes'
@@ -746,6 +748,7 @@ function end(secret) {
 }
 function acceptFlower() {
   giftTaken = true
+  window.recordFich?.('fich-flower')
   begin('gift')
   face(5)
   say('Чё смотришь?')

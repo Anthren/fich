@@ -185,6 +185,7 @@ function resume(ms = 2400) {
 }
 function wake(clicked) {
   active = true
+  window.recordFich?.('fich-wake')
   begin('wake')
   face(2)
   if (clicked) at(tick, boxX(), innerHeight / 2)
@@ -288,6 +289,7 @@ function launch() {
     shoe.el.classList.remove('held')
     face(9)
     const target = { ...pointer }
+    window.recordFich?.('fich-throw', true)
     go(shoe, target.x, target.y, 590, 76, 360)
     steps(
       [
@@ -362,6 +364,7 @@ function poke() {
   resume(1750)
 }
 function release(o, moved) {
+  if (o === shoe && moved) window.recordFich?.('fich-shoe', true)
   if (o === f) {
     if (!moved) {
       if (dragStartPose === 4) return disturbSleep()
@@ -409,7 +412,10 @@ function release(o, moved) {
     resume()
   } else if (o === tick) {
     if (moved || misplaced) {
-      if (moved) tickThefts++
+      if (moved) {
+        tickThefts++
+        window.recordFich?.('fich-tick', true)
+      }
       misplaced = true
       fetchTick()
     } else if (ending) resume()
@@ -528,3 +534,13 @@ window.addEventListener(
   },
   { once: true },
 )
+
+// A background tab should not count until someone actually opens it.
+function countVisit() {
+  if (document.visibilityState !== 'visible') return
+  document.removeEventListener('visibilitychange', countVisit)
+  window.recordFich?.('/fich/')
+  if (visits) window.recordFich?.('fich-return')
+}
+document.addEventListener('visibilitychange', countVisit)
+countVisit()
