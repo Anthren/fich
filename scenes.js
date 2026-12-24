@@ -496,31 +496,7 @@ function truth() {
   face(1)
   steps(
     [1000, () => say('Какого розыгрыша?')],
-    [2100, () => face(7)],
-    [1300, () => say('Ахуеть.')],
-    [
-      1700,
-      () => {
-        face(9)
-        document.title = 'МОЯ ИГРА'
-        $('#crown').hidden = false
-        $('#card').classList.add('stolen')
-        sheet('Автор: т̶ы̶  ФИЧ\n© ФИЧ, вообще все права мои')
-        say('Я сам участвую.')
-      },
-    ],
-    [
-      2300,
-      () => {
-        panel.hidden = true
-        face(6)
-        desk('Вторая капча. Ты достоин моей игры?', [
-          ['Выдать мне приз', () => reply('Ты тут при чём? МНЕ.', 9), 'yes'],
-          ['Нет', () => reply('Самокритично. Годишься.', 0)],
-        ])
-        waitForAnswer()
-      },
-    ],
+    [2100, crisis],
   )
 }
 function crisis() {
@@ -559,6 +535,35 @@ function crisis() {
         face(0)
         say('Дальше сам. У меня токены закончились.')
         resume(2900)
+      },
+    ],
+  )
+}
+function takeover() {
+  face(7)
+  steps(
+    [1300, () => say('Ахуеть.')],
+    [
+      1700,
+      () => {
+        face(9)
+        document.title = 'МОЯ ИГРА'
+        $('#crown').hidden = false
+        $('#card').classList.add('stolen')
+        sheet('Автор: т̶ы̶  ФИЧ\n© ФИЧ, вообще все права мои')
+        say('Ладно. Я сам участвую.')
+      },
+    ],
+    [
+      2300,
+      () => {
+        panel.hidden = true
+        face(6)
+        desk('Вторая капча. Ты достоин моей игры?', [
+          ['Выдать мне приз', () => reply('Ты тут при чём? МНЕ.', 9), 'yes'],
+          ['Нет', () => reply('Самокритично. Годишься.', 0)],
+        ])
+        waitForAnswer()
       },
     ],
   )
@@ -798,7 +803,7 @@ const acts = [
   why,
   peel,
   truth,
-  crisis,
+  takeover,
   bot,
   trial,
   quiet,
