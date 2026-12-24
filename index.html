@@ -1,23 +1,43 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Проверка безопасности</title>
-<link rel="stylesheet" href="style.css">
-<div id="card">
-<button id="box" aria-label="Я не робот"></button>
-<button id="label">Я не робот</button>
-<button id="logo"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="#407ad9" d="M20 1 36 7v12Q35 31 20 39 5 31 4 19V7Z"/><path fill="#74a8fc" d="M20 1 36 7v12Q35 31 20 39Z"/><path fill="none" stroke="white" stroke-width="4" d="m11 19 6 6 12-13"/></svg>ФичCAPTCHA</button>
-<button id="legal">Настройки cookies</button>
-</div>
-<aside hidden></aside>
-<button id="finish" hidden>Завершить проверку</button>
-<button class="mover" id="pet" aria-label="Фич"><span id="skin"></span></button>
-<button class="mover" id="tick" aria-label="Галочка" hidden>✓</button>
-<button class="mover" id="shoe" aria-label="Тапок" hidden></button>
-<button class="mover" id="snack" aria-label="Печенье" hidden></button>
-<button class="mover" id="mouse" aria-label="Курсор Фича" hidden>➤</button>
-<button class="mover" id="word" aria-label="Украденное не" hidden>не</button>
-<div id="talk" role="status" hidden></div>
-<script src="game.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Проверка безопасности</title>
+  <link rel="stylesheet" href="style.css" />
+  <div id="home" hidden aria-hidden="true">🪴 🛋️</div>
+  <div id="card">
+    <button id="box" aria-label="Я не робот"></button>
+    <button id="label">Я не робот</button>
+    <button id="logo">
+      <svg width="37" height="37" viewBox="0 0 40 40">
+        <path fill="#407ad9" d="M20 1 36 7v12Q35 31 20 39 5 31 4 19V7Z" />
+        <path fill="#74a8fc" d="M20 1 36 7v12Q35 31 20 39Z" />
+        <path
+          fill="none"
+          stroke="white"
+          stroke-width="4"
+          d="m11 19 6 6 12-13"
+        /></svg
+      >ФичCAPTCHA
+    </button>
+    <button id="legal">Настройки cookies</button>
+  </div>
+  <aside hidden></aside>
+  <div id="desk" hidden></div>
+  <button id="bait" hidden></button>
+  <div id="chairs" hidden><i></i><i></i></div>
+  <div id="fly" hidden></div>
+  <div id="hand" hidden>↖</div>
+  <button id="finish" hidden>Завершить проверку</button>
+  <button class="mover" id="pet" aria-label="Фич">
+    <span id="skin"></span><span id="crown" hidden>♛</span>
+  </button>
+  <button class="mover" id="tick" aria-label="Галочка" hidden>✓</button>
+  <button class="mover" id="shoe" aria-label="Тапок" hidden></button>
+  <button class="mover" id="snack" aria-label="Печенье" hidden></button>
+  <button class="mover" id="mouse" aria-label="Курсор Фича" hidden>➤</button>
+  <button class="mover" id="word" aria-label="Украденное не" hidden>не</button>
+  <div id="talk" role="status" hidden></div>
+  <script src="scenes.js"></script>
+  <script src="game.js"></script>
 </html>
