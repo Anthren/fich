@@ -51,6 +51,7 @@ let meals = 0,
   waitingSince = 0,
   idleBeat = 0,
   wonBefore = false,
+  sawChairLastTime = false,
   visits = 0,
   overnight = false
 const today = new Date().toDateString()
@@ -58,13 +59,15 @@ try {
   visits = Number(localStorage.fichVisits || 0)
   overnight = !!localStorage.fichDay && localStorage.fichDay !== today
   wonBefore = localStorage.fichWon === 'yes'
+  sawChairLastTime = localStorage.fichChair === 'yes'
+  localStorage.removeItem('fichChair')
   localStorage.fichDay = today
   localStorage.fichVisits = visits + 1
 } catch {}
 
 function greeting(clicked) {
   if (overnight) return 'Я тут немного пожил без тебя.'
-  if (wonBefore) return 'А, это ты. Я твой стул не убирал.'
+  if (sawChairLastTime) return 'А, это ты. Я твой стул не убирал.'
   if (visits) return 'Ты думаешь, я не помню?'
   if (matchMedia('(pointer:coarse)').matches)
     return 'О, пальцы. Только не в лицо.'
@@ -76,7 +79,6 @@ function greeting(clicked) {
 let pendingCheck = false
 function resetStage() {
   waitingSince = 0
-  $('#logo').style.rotate = ''
   if (!pendingCheck) {
     $('#desk').hidden = true
     $('#desk').replaceChildren()
@@ -604,8 +606,7 @@ function mischief() {
     [
       460,
       () => {
-        face(4)
-        logo.style.rotate = ''
+        face(0)
         say('Так и было задумано')
       },
     ],
@@ -681,6 +682,14 @@ function failTrial() {
   jobs = acts.indexOf(trial)
   resume(1500)
 }
+function showChairs() {
+  $('#chairs').hidden = false
+  try {
+    localStorage.fichChair = 'yes'
+  } catch {
+    // The scene also works without persistent browser storage.
+  }
+}
 function quiet() {
   mode = 'quiet'
   $('#crown').hidden = true
@@ -691,7 +700,7 @@ function quiet() {
     ['Посижу с тобой', () => end(true), 'yes'],
     ['Завершить проверку', () => end(false)],
   ])
-  $('#chairs').hidden = false
+  showChairs()
   pet.classList.add('seated')
   at(f, center() - 49, floor())
 }
@@ -746,7 +755,7 @@ function acceptFlower() {
 }
 function sit() {
   begin('sit')
-  $('#chairs').hidden = false
+  showChairs()
   $('#fly').hidden = false
   label.textContent =
     ending === 'flower' ? 'Человечность подтверждена' : 'Выдержка проверена'

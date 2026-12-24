@@ -80,12 +80,13 @@ function frame(now) {
       m.t += dt
       const t = Math.min(1, m.t / m.duration)
       o.x = m.fromX + (m.x - m.fromX) * t
-      o.y = m.fromY + (m.y - m.fromY) * t - 4 * t * (1 - t) * m.jump
+      const progressY = o === f && mode === 'fall' ? t * t : t
+      o.y = m.fromY + (m.y - m.fromY) * progressY - 4 * t * (1 - t) * m.jump
       rot = m.spin * t
       if (t === 1) o.motion = null
     }
     if (o === f) {
-      pet.classList.toggle('walk', !!m && !m.jump)
+      pet.classList.toggle('walk', !!m && !m.jump && mode !== 'fall')
       if (mode === 'sleep' || mode === 'nap') rot = -6
       if (mode === 'sit' && pose === 7) rot = 2 * Math.sin(now / 480)
       if (drag?.o === f) rot = Math.sin(now / 110) * 14
@@ -364,29 +365,32 @@ function release(o, moved) {
       return poke()
     }
     if (Math.hypot(f.x - boxX(), f.y - innerHeight / 2) < 48) return tuckIn()
-    face(2)
     const y =
       Math.abs(f.x - center()) < 165 && f.y <= floor() + 40
         ? floor()
         : innerHeight - 49
-    go(f, f.x, y, 380)
-    steps(
-      [
-        400,
-        () => {
-          face(4)
-          say('Уф.')
-        },
-      ],
-      [
-        1100,
-        () => {
-          face(0)
-          say('Я вообще-то высоты боюсь.')
-          resume(1600)
-        },
-      ],
-    )
+    const drop = y - f.y
+    if (drop < 45) {
+      at(f, f.x, y)
+      face(0)
+      say('Спасибо, дальше я сам.')
+      resume()
+      return
+    }
+
+    begin('fall')
+    face(2)
+    const duration = Math.min(560, Math.sqrt(drop) * 22)
+    go(f, f.x, y, duration)
+    after(duration, () => {
+      at(f, f.x, y)
+      face(0)
+      say('Уф.')
+      after(600, () => {
+        say('Я вообще-то высоты боюсь.')
+        resume()
+      })
+    })
   } else if (o === word) {
     hide(word)
     const mine = Math.hypot(f.x - o.x, f.y - o.y) < 65
@@ -435,7 +439,7 @@ for (const o of objects) {
       say('')
     } else begin('held')
     o.motion = null
-    face(o === f ? 2 : 1)
+    face(o === f ? 0 : 1)
   }
   o.el.onlostpointercapture = (e) => {
     if (!drag || drag.id !== e.pointerId) return
