@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Личное дело Фича · Отдел проверки человечности</title>
+    <link rel="stylesheet" href="dossier.css" />
+    <script defer src="fich-data.js"></script>
+    <script defer src="dossier.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>ОТДЕЛ ПРОВЕРКИ ЧЕЛОВЕЧНОСТИ</span><span>ФОРМА № 01</span>
+      </header>
+      <section class="bio">
+        <div class="photo">
+          <button id="portrait" aria-label="Потревожить сотрудника"></button
+          ><i aria-hidden="true"></i><small>ФОТО 3 × 4</small>
+        </div>
+        <div>
+          <div class="eyebrow">ЛИЧНОЕ ДЕЛО № 037</div>
+          <h1>Фич</h1>
+          <p>Инспектор капчи</p>
+          <p class="fine">
+            Инвентарь — два тапка.<br />Левый откликается на имя.
+          </p>
+        </div>
+        <div class="stamp">В ШТАТЕ</div>
+      </section>
+      <blockquote id="quote" aria-live="polite">
+        «Я не давал согласия на обработку моих персональных данных.»
+      </blockquote>
+      <section class="report">
+        <h2>Служебная сводка</h2>
+        <dl>
+          <div>
+            <dt>Визитов в отдел</dt>
+            <dd data-path="/fich/">…</dd>
+          </div>
+          <div>
+            <dt>Повторных визитов</dt>
+            <dd data-path="fich-return">…</dd>
+          </div>
+          <div>
+            <dt>Смен начато</dt>
+            <dd data-path="fich-wake">…</dd>
+          </div>
+          <div>
+            <dt>Бросков служебного тапка</dt>
+            <dd data-path="fich-throw">…</dd>
+          </div>
+          <div>
+            <dt>Перехватов Левого</dt>
+            <dd data-path="fich-shoe">…</dd>
+          </div>
+          <div>
+            <dt>Похищений галочки</dt>
+            <dd data-path="fich-tick">…</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="company">
+        <div>
+          <h2>Остались с Фичем</h2>
+          <p>
+            Предложил стул <b data-path="fich-offer">…</b>
+          </p>
+          <p>Согласились <b data-path="fich-stay">…</b>
+          </p>
+          <p>Цветов принято <b data-path="fich-flower">…</b></p>
+        </div>
+        <strong id="rate">—</strong>
+      </section>
+      <footer>
+        <span id="status" role="status">Запрашиваем сводку…</span>
+        <p>
+          С начала учёта · GoatCounter · Обновление до 4 часов. Считаем визиты и
+          действия. Один человек может прийти несколько раз.
+        </p>
+        <nav>
+          <a href="./index.html">← В игру</a
+          ><button id="reload">Обновить</button>
+        </nav>
+      </footer>
+    </main>
+  </body>
+</html>
