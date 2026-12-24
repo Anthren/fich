@@ -4,7 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Проверка безопасности</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="preload" href="fich.webp" as="image" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css?v=2" />
+  <script defer src="scenes.js"></script>
+  <script defer src="game.js?v=2"></script>
   <div id="home" hidden aria-hidden="true">🪴 🛋️</div>
   <div id="card">
     <button id="box" aria-label="Я не робот"></button>
@@ -39,6 +42,4 @@
   <button class="mover" id="mouse" aria-label="Курсор Фича" hidden></button>
   <button class="mover" id="word" aria-label="Украденное не" hidden>не</button>
   <div id="talk" role="status" hidden></div>
-  <script src="scenes.js"></script>
-  <script src="game.js"></script>
 </html>

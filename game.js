@@ -516,4 +516,11 @@ at(f, boxX(), innerHeight / 2)
 face(4)
 requestAnimationFrame(frame)
 if (overnight) $('#home').hidden = false
-after(4200, () => wake(false))
+// Don't let the opening scene play while the sprite sheet is still loading.
+window.addEventListener(
+  'load',
+  () => {
+    if (!active) after(4200, () => wake(false))
+  },
+  { once: true },
+)
