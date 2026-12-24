@@ -168,6 +168,13 @@ function resume(ms = 2400) {
     if (!cookie.el.hidden) return chase(cookie)
     if (misplaced) return fetchTick()
     if (!tick.el.hidden && !ending) return steal()
+    if (pendingCheck) {
+      begin('waiting')
+      face(0)
+      perch()
+      waitForAnswer()
+      return
+    }
     idle()
   })
 }

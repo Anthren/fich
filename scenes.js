@@ -71,11 +71,16 @@ function greeting(clicked) {
   return clicked ? 'Блять. Опять проверка.' : 'Так. Пока никто не видит…'
 }
 
+// A question owns its controls until the player submits an answer.
+// Interruptions may replace the actor's current action, but not those controls.
+let pendingCheck = false
 function resetStage() {
   waitingSince = 0
   $('#logo').style.rotate = ''
-  $('#desk').hidden = true
-  $('#desk').replaceChildren()
+  if (!pendingCheck) {
+    $('#desk').hidden = true
+    $('#desk').replaceChildren()
+  }
   $('#bait').hidden = true
   if (!ending) $('#chairs').hidden = true
   $('#box').classList.remove('human')
@@ -190,19 +195,25 @@ function desk(title, options = [], className = '') {
   for (const [text, fn, style] of options) {
     const b = document.createElement('button')
     b.textContent = text
-    b.onclick = () => fn(b)
+    b.onclick = () => {
+      if (drag) return
+      if (className !== 'pictures') pendingCheck = false
+      fn(b)
+    }
     b.className = style || ''
     row.append(b)
   }
   return el
 }
 function reply(line, n = 0) {
+  pendingCheck = false
   begin('reply')
   face(n)
   say(line)
   resume(1200)
 }
 function credits() {
+  if (pendingCheck) return say('В главной роли — я. Ты пока в массовке.')
   if (drag) return
   if (!active) wake(false)
   begin('credits')
@@ -217,21 +228,20 @@ function credits() {
 
 function waitForAnswer() {
   // Independent of the scene timer: pacing must never submit the form.
+  pendingCheck = true
   waitingSince = performance.now() + 5700
 }
 function bug() {
   begin('bug')
   face(0)
   say('Я Фич.')
-  after(1700, () => {
-    desk('Ты баг?', [
-      [
-        'В смысле фича?',
-        () => reply('В смысле Фич. У меня имя есть, между прочим.', 9),
-      ],
-    ])
-    waitForAnswer()
-  })
+  desk('Ты баг?', [
+    [
+      'В смысле фича?',
+      () => reply('В смысле Фич. У меня имя есть, между прочим.', 9),
+    ],
+  ])
+  waitForAnswer()
 }
 function prove() {
   face(0)
@@ -245,28 +255,54 @@ function prove() {
 }
 function holiday() {
   let count = 0
-  const cells = ['🏝️', '🛏️', '⛰️', '🏕️', '🧑‍💻', '🛁']
+  const cells = [
+    ['🏝️', 'На необитаемый? А я считаюсь?', 1, 'Поздно. Я уже в чемодане.'],
+    ['🛏️', 'А я тут до шести', 7, 'Подожди. Я ещё лежу.', 4],
+    [
+      '⛰️',
+      'Я с галочки-то слезаю задом.',
+      0,
+      'Спасибо. А то я уже вниз посмотрел.',
+    ],
+    ['🏕️', 'Я могу быть медведем. Смотри. Р-р-р.', 9, 'Ладно. Буду комаром.'],
+    [
+      '🧑‍💻',
+      'Вместо работы — на работу? Охрана!',
+      2,
+      'Отбой. Человек пришёл в себя.',
+    ],
+    [
+      '🛁',
+      'У меня в воде шерсть садится. Я потом точка.',
+      3,
+      'А уточку оставь.',
+    ],
+  ]
   desk(
     'Выбери всё, где хотелось бы оказаться вместо работы.',
-    cells.map((icon, i) => [
+    cells.map(([icon, line, expression, undo, undoPose = 0]) => [
       icon,
       (b) => {
         const selected = b.getAttribute('aria-pressed') !== 'true'
         b.setAttribute('aria-pressed', String(selected))
         count += selected ? 1 : -1
         waitForAnswer()
-        if (!selected) {
-          say('Передумал?')
-          face(1)
-        } else if (i === 4) {
-          say('Вместо работы — на работу? Охрана!')
-          face(2)
-        } else if (i === 1) {
-          say('А я тут до шести')
-          face(7)
-        } else {
-          say('Я выбрал кровать за двоих')
-          face(4)
+        say(selected ? line : undo)
+        face(selected ? expression : undoPose)
+        if (
+          selected &&
+          icon === '🛁' &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          skin.animate(
+            [
+              { scale: 1 },
+              { scale: 0.08, offset: 0.3 },
+              { scale: 0.08, offset: 0.75 },
+              { scale: 1 },
+            ],
+            { duration: 1400 },
+          )
         }
       },
     ]),
@@ -274,8 +310,10 @@ function holiday() {
   )
   const send = document.createElement('button')
   send.textContent = 'Подтвердить'
-  send.onclick = () =>
+  send.onclick = () => {
+    if (drag) return
     reply(count ? 'Заявление на отпуск принято.' : 'Вообще никуда? Понимаю.', 0)
+  }
   $('#desk').append(send)
   waitForAnswer()
 }
@@ -291,7 +329,7 @@ function question(title, placeholder, respond, skip) {
   input.setAttribute('aria-label', title)
   input.oninput = waitForAnswer
   input.onkeydown = (e) => {
-    if (e.key === 'Enter') respond(input.value.trim())
+    if (!drag && e.key === 'Enter') respond(input.value.trim())
   }
 
   el.insertBefore(input, el.lastChild)
@@ -773,8 +811,7 @@ function idle() {
 
     return
   }
-  const act = acts[Math.min(jobs++, acts.length - 1)]
-  after(650, act)
+  after(650, () => acts[Math.min(jobs++, acts.length - 1)]())
 }
 
 document.addEventListener('selectionchange', () => {
