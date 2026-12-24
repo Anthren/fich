@@ -41,7 +41,6 @@ function typo() {
 }
 
 let previousWidth = innerWidth,
-  lastMove = 0,
   downTime = 0,
   heldFor = 0,
   dragStartPose = 0
@@ -49,7 +48,8 @@ let lastTickle = -8000
 let meals = 0,
   giftTaken = false,
   caught = false,
-  asked = false,
+  waitingSince = 0,
+  idleBeat = 0,
   wonBefore = false,
   visits = 0,
   overnight = false
@@ -72,6 +72,7 @@ function greeting(clicked) {
 }
 
 function resetStage() {
+  waitingSince = 0
   $('#logo').style.rotate = ''
   $('#desk').hidden = true
   $('#desk').replaceChildren()
@@ -98,14 +99,27 @@ function updateDetails(now) {
     hand.style.top = caught.y + (f.y - caught.y) * t + 'px'
   }
   if (
-    mode === 'idle' &&
-    !asked &&
-    now - lastMove > 6000 &&
-    !$('#desk').hidden &&
-    talk.hidden
+    waitingSince &&
+    now >= waitingSince &&
+    !drag &&
+    talk.hidden &&
+    !f.motion
   ) {
-    asked = true
-    say('Ты там с кем-то советуешься?')
+    const comments = [
+      'Ты там с кем-то советуешься?',
+      'Я пока ноги разомну.',
+      'У меня вообще-то обед.',
+      'Можно я тоже потыкаю?',
+    ]
+    const x =
+      center() + (f.x < center() ? 1 : -1) * Math.min(110, innerWidth / 2 - 55)
+    face(0)
+    go(f, x, floor(), 1250)
+    if (idleBeat % 2 === 0 && document.activeElement?.tagName !== 'INPUT') {
+      say(comments[(idleBeat / 2) % comments.length])
+    }
+    idleBeat++
+    waitingSince = now + 6500
   }
 }
 
@@ -185,8 +199,8 @@ function desk(title, options = [], className = '') {
 function reply(line, n = 0) {
   begin('reply')
   face(n)
-  say(line, 2850)
-  resume(3100)
+  say(line)
+  resume(1200)
 }
 function credits() {
   if (drag) return
@@ -201,21 +215,33 @@ function credits() {
   resume(6200)
 }
 
-function skipCheck() {
-  const skip = document.createElement('button')
-  skip.textContent = 'Пропустить'
-  skip.className = 'skip'
-  skip.onclick = () => reply('Ладно. Сделаем вид, что я проверил.')
-  $('#desk').append(skip)
+function waitForAnswer() {
+  // Independent of the scene timer: pacing must never submit the form.
+  waitingSince = performance.now() + 5700
+}
+function bug() {
+  begin('bug')
+  face(0)
+  say('Я Фич.')
+  after(1700, () => {
+    desk('Ты баг?', [
+      [
+        'В смысле фича?',
+        () => reply('В смысле Фич. У меня имя есть, между прочим.', 9),
+      ],
+    ])
+    waitForAnswer()
+  })
 }
 function prove() {
   face(0)
   say('Докажи, что ты человек.')
   desk('Проверка безопасности', [
+    ['Ты баг?', bug],
     ['Как?', () => reply('А я откуда знаю? Я робот.', 1)],
     ['Я робот', () => reply('Тогда подмени меня до обеда.', 6)],
   ])
-  skipCheck()
+  waitForAnswer()
 }
 function holiday() {
   let count = 0
@@ -225,12 +251,23 @@ function holiday() {
     cells.map((icon, i) => [
       icon,
       (b) => {
-        if (i === 4) return reply('Вместо работы — на работу? Охрана!', 2)
         const selected = b.getAttribute('aria-pressed') !== 'true'
         b.setAttribute('aria-pressed', String(selected))
         count += selected ? 1 : -1
-        say(count === 5 ? 'Возьми меня с собой.' : 'А мне тут до шести.')
-        face(count === 5 ? 7 : 1)
+        waitForAnswer()
+        if (!selected) {
+          say('Передумал?')
+          face(1)
+        } else if (i === 4) {
+          say('Вместо работы — на работу? Охрана!')
+          face(2)
+        } else if (i === 1) {
+          say('А я тут до шести')
+          face(7)
+        } else {
+          say('Я выбрал кровать за двоих')
+          face(4)
+        }
       },
     ]),
     'pictures',
@@ -238,9 +275,9 @@ function holiday() {
   const send = document.createElement('button')
   send.textContent = 'Подтвердить'
   send.onclick = () =>
-    reply(count ? 'Я выбрал кровать. За двоих.' : 'Вообще никуда? Понимаю.', 4)
+    reply(count ? 'Заявление на отпуск принято.' : 'Вообще никуда? Понимаю.', 0)
   $('#desk').append(send)
-  skipCheck()
+  waitForAnswer()
 }
 function question(title, placeholder, respond, skip) {
   const el = desk(title, [
@@ -252,12 +289,13 @@ function question(title, placeholder, respond, skip) {
   input.autocomplete = 'off'
   input.maxLength = 60
   input.setAttribute('aria-label', title)
+  input.oninput = waitForAnswer
   input.onkeydown = (e) => {
     if (e.key === 'Enter') respond(input.value.trim())
   }
 
   el.insertBefore(input, el.lastChild)
-  skipCheck()
+  waitForAnswer()
 }
 function codeTest() {
   question(
@@ -284,7 +322,7 @@ function hesitant() {
   const el = desk('Нажми, когда будешь готов.', [
     ['Готов', () => reply('Поздно. Теперь я не готов.', 4), 'yes'],
   ])
-  skipCheck()
+  waitForAnswer()
   const button = el.querySelector('button')
   steps(
     [3200, () => (button.textContent = 'Ты точно?')],
@@ -321,7 +359,7 @@ function swap() {
   }
   desk('Стажировка', [['Поменяться местами ⇄', doSwap, 'yes']])
   say('Дай я сам.')
-  skipCheck()
+  waitForAnswer()
 }
 
 function snatch() {
@@ -406,7 +444,7 @@ function peel() {
     )
   }
   desk('Под обоями что-то есть', [['Потянуть ◢', open]])
-  skipCheck()
+  waitForAnswer()
 }
 function truth() {
   sheet(
@@ -437,7 +475,7 @@ function truth() {
           ['Выдать мне приз', () => reply('Ты тут при чём? МНЕ.', 9), 'yes'],
           ['Нет', () => reply('Самокритично. Годишься.', 0)],
         ])
-        skipCheck()
+        waitForAnswer()
       },
     ],
   )
@@ -530,7 +568,7 @@ function mischief() {
       () => {
         face(4)
         logo.style.rotate = ''
-        say('Так и было.')
+        say('Так и было задумано')
       },
     ],
     [
@@ -731,11 +769,12 @@ function idle() {
       ['Перемотать', skip, 'yes'],
     ])
     say('Я уже в курсе, что меня не существует.')
+    waitForAnswer()
 
     return
   }
   const act = acts[Math.min(jobs++, acts.length - 1)]
-  after(950, act)
+  after(650, act)
 }
 
 document.addEventListener('selectionchange', () => {

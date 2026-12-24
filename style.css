@@ -187,10 +187,44 @@ svg {
   border: 3px solid #623a24;
   border-radius: 50%;
 }
-#mouse {
-  font: bold 44px/1 Arial;
-  color: white;
-  -webkit-text-stroke: 2px black;
+#mouse::before,
+#hand::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 30px;
+  height: 36px;
+  background: #161616;
+  clip-path: polygon(
+    3% 0,
+    90% 60%,
+    52% 62%,
+    72% 91%,
+    49% 100%,
+    29% 70%,
+    3% 91%
+  );
+}
+#mouse::after,
+#hand::after {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 36px;
+  left: 0;
+  top: 0;
+  background: white;
+  clip-path: polygon(
+    10% 12%,
+    70% 55%,
+    42% 56%,
+    63% 88%,
+    52% 92%,
+    31% 61%,
+    10% 77%
+  );
 }
 aside {
   position: fixed;
@@ -547,12 +581,7 @@ body.dusk::before {
     bottom: 1%;
   }
 }
-#desk .skip {
-  background: none;
-  color: #535d68;
-  border: 0;
-  text-decoration: underline;
-}
+
 #desk > button {
   margin-top: 8px;
 }

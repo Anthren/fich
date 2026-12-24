@@ -21,6 +21,7 @@ let mode = 'sleep',
   silence,
   drag,
   last = performance.now()
+let tickThefts = 0
 let readUntil = 0,
   carrying = false,
   misplaced = false
@@ -53,7 +54,8 @@ function face(n) {
   pet.classList.toggle('snore', n === 4)
 }
 function readingTime(text) {
-  return Math.max(3600, 1700 + 85 * text.length)
+  if (/^[.…]+$/.test(text)) return 850
+  return Math.min(1700 + 85 * text.length, 950 + 125 * text.length)
 }
 function say(text, ms = 0) {
   ms = Math.max(ms, readingTime(text))
@@ -185,10 +187,16 @@ function wake(clicked) {
 function fetchTick() {
   begin('fetch')
   face(0)
-  say('А ноги у галочки, видимо, мои.')
-  after(1200, () => {
+  say(
+    tickThefts === 2
+      ? 'Да ты издеваешься'
+      : tickThefts > 2
+        ? 'Уволюсь. Пешком.'
+        : 'А ноги у галочки, видимо, мои.',
+  )
+  after(360, () => {
     const distance = Math.hypot(f.x - tick.x, f.y - tick.y)
-    const duration = limit(distance * 5, 850, 4600)
+    const duration = limit(distance * 2.4, 500, 2050)
     go(f, tick.x - 32, tick.y - 12, duration)
     after(duration + 100, () => {
       if (Math.hypot(f.x - tick.x, f.y - tick.y) > 84) return fetchTick()
@@ -206,7 +214,7 @@ function fetchTick() {
           misplaced = false
           perch()
           say('Лежать. Это я галочке.')
-          resume(5200)
+          resume(2400)
         })
       })
     })
@@ -215,18 +223,18 @@ function fetchTick() {
 function steal() {
   begin('steal')
   face(0)
-  go(f, tick.x + 32, tick.y - 22, 1450, 55)
+  go(f, tick.x + 32, tick.y - 22, 850, 55)
   steps(
     [
-      2250,
+      1150,
       () => {
         face(9)
-        go(tick, center() + 100, floor(), 1050, 65, 360)
-        go(f, center() + 50, floor(), 1050, 60)
+        go(tick, center() + 100, floor(), 720, 65, 360)
+        go(f, center() + 50, floor(), 720, 60)
       },
     ],
     [
-      1800,
+      1100,
       () => {
         hide(tick)
         face(0)
@@ -386,6 +394,7 @@ function release(o, moved) {
     resume()
   } else if (o === tick) {
     if (moved || misplaced) {
+      if (moved) tickThefts++
       misplaced = true
       fetchTick()
     } else if (ending) resume()
@@ -440,7 +449,6 @@ for (const o of objects) {
 }
 document.onpointermove = (e) => {
   pointer = { x: e.clientX, y: e.clientY }
-  lastMove = performance.now()
   if (!drag) {
     if (
       mode === 'idle' &&
