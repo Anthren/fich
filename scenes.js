@@ -51,7 +51,7 @@ let meals = 0,
   waitingSince = 0,
   idleBeat = 0,
   wonBefore = false,
-  sawChairLastTime = false,
+  satTogetherLastTime = false,
   visits = 0,
   overnight = false
 const today = new Date().toDateString()
@@ -59,15 +59,15 @@ try {
   visits = Number(localStorage.fichVisits || 0)
   overnight = !!localStorage.fichDay && localStorage.fichDay !== today
   wonBefore = localStorage.fichWon === 'yes'
-  sawChairLastTime = localStorage.fichChair === 'yes'
-  localStorage.removeItem('fichChair')
+  satTogetherLastTime = localStorage.fichSatTogether === 'yes'
+  localStorage.removeItem('fichSatTogether')
   localStorage.fichDay = today
   localStorage.fichVisits = visits + 1
 } catch {}
 
 function greeting(clicked) {
   if (overnight) return 'Я тут немного пожил без тебя.'
-  if (sawChairLastTime) return 'А, это ты. Я твой стул не убирал.'
+  if (satTogetherLastTime) return 'А, это ты. Я твой стул не убирал.'
   if (visits) return 'Ты думаешь, я не помню?'
   if (matchMedia('(pointer:coarse)').matches)
     return 'О, пальцы. Только не в лицо.'
@@ -691,14 +691,6 @@ function failTrial() {
   jobs = acts.indexOf(trial)
   resume(1500)
 }
-function showChairs() {
-  $('#chairs').hidden = false
-  try {
-    localStorage.fichChair = 'yes'
-  } catch {
-    // The scene also works without persistent browser storage.
-  }
-}
 function quiet() {
   mode = 'quiet'
   $('#crown').hidden = true
@@ -709,7 +701,7 @@ function quiet() {
     ['Посижу с тобой', () => end(true), 'yes'],
     ['Завершить проверку', () => end(false)],
   ])
-  showChairs()
+  $('#chairs').hidden = false
   pet.classList.add('seated')
   at(f, center() - 49, floor())
 }
@@ -764,7 +756,12 @@ function acceptFlower() {
 }
 function sit() {
   begin('sit')
-  showChairs()
+  try {
+    localStorage.fichSatTogether = 'yes'
+  } catch {
+    // The scene also works without persistent browser storage.
+  }
+  $('#chairs').hidden = false
   $('#fly').hidden = false
   label.textContent =
     ending === 'flower' ? 'Человечность подтверждена' : 'Выдержка проверена'
